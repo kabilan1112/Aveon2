@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GrieveEase — TK Engineering College</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="overlay" id="modalNew">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Raise New Complaint</h3>
+      <button class="btn-close" onclick="closeModal('modalNew')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-full"><div class="field">
+        <label>Subject <span class="required">*</span></label>
+        <input type="text" id="f-subject" placeholder="Brief title of the issue"/>
+      </div></div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Category <span class="required">*</span></label>
+          <select id="f-category">
+            <option value="">Select category</option>
+            <option>Electrical</option><option>Plumbing</option><option>Furniture</option>
+            <option>HVAC</option><option>IT</option><option>Civil</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Priority <span class="required">*</span></label>
+          <select id="f-priority">
+            <option value="">Select priority</option>
+            <option value="High">High — Urgent</option>
+            <option value="Medium" selected>Medium — Normal</option>
+            <option value="Low">Low — Whenever possible</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Department <span class="required">*</span></label>
+          <select id="f-dept" onchange="populateLocations()">
+            <option value="">Select department</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Location / Room <span class="required">*</span></label>
+          <select id="f-location"><option value="">Select location</option></select>
+        </div>
+      </div>
+      <div class="form-grid form-full"><div class="field">
+        <label>Description <span class="required">*</span></label>
+        <textarea id="f-desc" placeholder="Describe the issue in detail..."></textarea>
+      </div></div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Raised By <span class="required">*</span></label>
+          <select id="f-raisedby"><option value="">Select staff</option></select>
+        </div>
+        <div class="field">
+          <label>Assign To (optional)</label>
+          <select id="f-assignee"><option value="">Unassigned</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modalNew')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitComplaint()">&#x2713; Submit Complaint</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modalDetail">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <div>
+        <div class="id-mono" id="dm-id" style="margin-bottom:4px;font-size:11px;"></div>
+        <h3 id="dm-subject" style="font-family:'Playfair Display',serif;color:var(--text);font-size:16px;font-weight:600;"></h3>
+      </div>
+      <button class="btn-close" onclick="closeModal('modalDetail')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-section">
+        <h4>Complaint Details</h4>
+        <div class="detail-grid">
+          <div class="detail-item"><span class="dk">Category</span><span class="dv" id="dm-cat"></span></div>
+          <div class="detail-item"><span class="dk">Priority</span><span class="dv" id="dm-pri"></span></div>
+          <div class="detail-item"><span class="dk">Department</span><span class="dv" id="dm-dept"></span></div>
+          <div class="detail-item"><span class="dk">Location</span><span class="dv" id="dm-loc"></span></div>
+          <div class="detail-item"><span class="dk">Raised By</span><span class="dv" id="dm-raised"></span></div>
+          <div class="detail-item"><span class="dk">Raised On</span><span class="dv" id="dm-date"></span></div>
+        </div>
+        <div class="field"><span class="dk">Description</span><p id="dm-desc" style="font-size:13px;color:var(--text2);margin-top:6px;line-height:1.6;"></p></div>
+      </div>
+      <div class="detail-section">
+        <h4>Update Status</h4>
+        <div class="status-btns" id="dm-statbtns"></div>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label>Assign To</label>
+            <select id="dm-assignee"><option value="">Unassigned</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Remarks / Notes</label>
+          <textarea id="dm-remarks" style="height:60px;" placeholder="Add internal notes..."></textarea>
+        </div>
+      </div>
+      <div class="detail-section">
+        <h4>Activity Log</h4>
+        <div class="timeline" id="dm-timeline"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modalDetail')">Close</button>
+      <button class="btn btn-primary" onclick="saveDetail()">&#x2713; Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="logo-box">
+    <div class="logo-mono">GE</div>
+    <div class="logo-text">
+      <h1>GRIEVEEASE</h1>
+      <p>TK Engineering College</p>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="showView('dashboard',this)">Dashboard</div>
+    <div class="nav-item" onclick="showView('complaints',this)">Complaints</div>
+    <div class="nav-item" onclick="showView('staff',this)">Staff</div>
+    <div class="nav-item" onclick="showView('reports',this)">Reports</div>
+    <div class="nav-item" onclick="showView('locations',this)">Locations</div>
+  </nav>
+  <div class="topbar-right">
+    <div class="pending-pill">PENDING: <span id="pendingCount">0</span></div>
+    <div class="user-pill">TK | Principal</div>
+    <button class="btn-new" onclick="openNewModal()">+ New Complaint</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="view active" id="view-dashboard">
+    <div class="view-heading">
+      <h2>Dashboard</h2>
+      <p>System Overview / Active Status</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card s-total" onclick="jumpToComplaints('all')">
+        <div class="stat-label">Total Complaints</div>
+        <div class="stat-num" id="st-total">0</div>
+      </div>
+      <div class="stat-card s-pending" onclick="jumpToComplaints('Pending')">
+        <div class="stat-label">Pending</div>
+        <div class="stat-num" id="st-pending">0</div>
+      </div>
+      <div class="stat-card s-inprogress" onclick="jumpToComplaints('In Progress')">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-num" id="st-inprogress">0</div>
+      </div>
+      <div class="stat-card s-resolved" onclick="jumpToComplaints('Resolved')">
+        <div class="stat-label">Resolved</div>
+        <div class="stat-num" id="st-resolved">0</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Recent Activity</h3>
+        <button class="btn btn-outline" style="height:28px;padding:0 12px;font-size:10px;" onclick="showView('complaints',document.querySelectorAll('.nav-item')[1])">View All &rarr;</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>ID</th><th>Subject</th><th>Department</th><th>Status</th><th style="text-align:right;">Date</th>
+          </tr></thead>
+          <tbody id="dashBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-complaints">
+    <div class="view-heading">
+      <h2>Complaints</h2>
+      <p>All Complaint Records / Filter &amp; Search</p>
+    </div>
+    <div class="panel">
+      <div class="status-tabs" id="statusTabs">
+        <div class="stab active" onclick="setStatusFilter('all',this)">All [<span id="fc-all">0</span>]</div>
+        <div class="stab" onclick="setStatusFilter('Pending',this)">Pending [<span id="fc-pending">0</span>]</div>
+        <div class="stab" onclick="setStatusFilter('In Progress',this)">In Progress [<span id="fc-inprogress">0</span>]</div>
+        <div class="stab" onclick="setStatusFilter('Resolved',this)">Resolved [<span id="fc-resolved">0</span>]</div>
+        <div class="stab" onclick="setStatusFilter('Cancelled',this)">Cancelled [<span id="fc-cancelled">0</span>]</div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-icon">&#x2315;</span>
+          <input type="text" id="searchInput" placeholder="Search by subject, ID, location..." oninput="renderComplaints()"/>
+        </div>
+        <select class="filter-sel" id="catFilter" onchange="renderComplaints()">
+          <option value="">All Categories</option>
+          <option>Electrical</option><option>Plumbing</option><option>Furniture</option>
+          <option>HVAC</option><option>IT</option><option>Civil</option><option>Other</option>
+        </select>
+        <select class="filter-sel" id="priFilter" onchange="renderComplaints()">
+          <option value="">All Priorities</option>
+          <option>High</option><option>Medium</option><option>Low</option>
+        </select>
+        <div class="view-toggle">
+          <button class="vt-btn active" id="vt-list" onclick="setViewMode('list')" title="Table">&#9776;</button>
+          <button class="vt-btn" id="vt-card" onclick="setViewMode('card')" title="Cards">&#9783;</button>
+        </div>
+      </div>
+      <div id="listView">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>ID</th><th>Subject</th><th>Category</th><th>Location</th><th>Assigned To</th><th>Status</th><th>Priority</th><th>Date</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="complaintBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="cardView" style="display:none;">
+        <div class="card-grid" id="cardGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-staff">
+    <div class="view-heading">
+      <h2>Staff</h2>
+      <p>Staff Directory / All Members</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Staff Directory</h3></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Role</th><th>Department</th><th>Contact</th><th>Assigned</th></tr></thead>
+          <tbody id="staffBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-reports">
+    <div class="view-heading">
+      <h2>Reports</h2>
+      <p>Analytics / Breakdown Summary</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card s-total"><div class="stat-label">Total</div><div class="stat-num" id="rpt-total">0</div></div>
+      <div class="stat-card s-pending"><div class="stat-label">Pending</div><div class="stat-num" id="rpt-pending">0</div></div>
+      <div class="stat-card s-inprogress"><div class="stat-label">In Progress</div><div class="stat-num" id="rpt-ip">0</div></div>
+      <div class="stat-card s-resolved"><div class="stat-label">Resolved</div><div class="stat-num" id="rpt-resolved">0</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;flex-wrap:wrap;">
+      <div class="panel">
+        <div class="panel-head"><h3>By Category</h3></div>
+        <div style="padding:18px;" id="catReport"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>By Department</h3></div>
+        <div style="padding:18px;" id="deptReport"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-locations">
+    <div class="view-heading">
+      <h2>Locations</h2>
+      <p>Departments &amp; Rooms / Campus Map</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="panel">
+        <div class="panel-head"><h3>Departments</h3></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Department</th><th>Code</th></tr></thead>
+            <tbody id="deptBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Rooms &amp; Halls</h3></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Location</th><th>Type</th><th>Block</th></tr></thead>
+            <tbody id="locBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
